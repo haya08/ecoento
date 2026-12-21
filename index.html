@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ECO ENTO – المخطط الزمني للمشروع</title>
+    <meta
+      name="claude:search"
+      content="لوحة تفاعلية بالعربية للمخطط الزمني لمشروع ECO ENTO للهوية الرقمية. تعرض مخطط جانت لثلاث مراحل مع تفاصيل المهام والمحطات الرئيسية والملاحظات."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --card: #fff;
+        --ink: #17191d;
+        --mute: #626873;
+        --line: #e4e6eb;
+        --blue: #3157d5;
+        --off: #e9ebef;
+        --hol: #fbe3e3;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #111317;
+          --card: #1b1e24;
+          --ink: #f4f5f7;
+          --mute: #a3a9b5;
+          --line: #2d313a;
+          --off: #272b33;
+          --hol: #46282c;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #111317;
+        --card: #1b1e24;
+        --ink: #f4f5f7;
+        --mute: #a3a9b5;
+        --line: #2d313a;
+        --off: #272b33;
+        --hol: #46282c;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px -10px #17191d33;
+      }
+      .mute {
+        color: var(--mute);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: var(--lw) repeat(21, minmax(var(--cw), 1fr));
+        min-width: 0;
+      }
+      .gantt {
+        --lw: 230px;
+        --cw: 38px;
+      }
+      @media (max-width: 640px) {
+        .gantt {
+          --lw: 140px;
+          --cw: 34px;
+        }
+      }
+      .name {
+        position: sticky;
+        right: 0;
+        z-index: 3;
+        background: var(--card);
+        border-left: 1px solid var(--line);
+      }
+      .cell {
+        border-left: 1px solid var(--line);
+        grid-row: 1;
+      }
+      .off {
+        background: var(--off);
+      }
+      .hol {
+        background: var(--hol);
+      }
+      .bar {
+        grid-row: 1;
+        z-index: 1;
+        align-self: center;
+        height: 26px;
+        margin: 0 3px;
+        border-radius: 7px;
+        color: #fff;
+        transition:
+          filter 0.2s,
+          transform 0.2s;
+      }
+      .bar:hover {
+        filter: brightness(1.12);
+        transform: translateY(-1px);
+      }
+      button:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      @media print {
+        :root,
+        :root[data-theme] {
+          --bg: #fff !important;
+          --card: #fff !important;
+          --ink: #17191d !important;
+          --mute: #555 !important;
+          --line: #ddd !important;
+          --off: #e9ebef !important;
+          --hol: #fbe3e3 !important;
+          color-scheme: light !important;
+        }
+        * {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+          box-shadow: none !important;
+        }
+        .noprint {
+          display: none !important;
+        }
+        .gantt {
+          --lw: 200px;
+          --cw: 0px;
+        }
+        .scroll {
+          overflow: visible !important;
+        }
+        .name {
+          position: static;
+        }
+        .card,
+        .avoid {
+          break-inside: avoid;
+        }
+        .bar {
+          height: 18px;
+        }
+        .gantt .py-2 {
+          padding-top: 2px;
+          padding-bottom: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel" data-presets="react">
+      /* ===== تحديث الإنجاز: عدّل هنا فقط =====
+   عدد المهام المنتهية في كل مرحلة
+   المرحلة 1: من 0 إلى 6 | المرحلة 2: من 0 إلى 2 | المرحلة 3: من 0 إلى 6 */
+      const PROGRESS = { 1: 2, 2: 0, 3: 0 };
+      const LAST_UPDATE = "22 ديسمبر 2026";
+      /* ====================================== */
+      const { useState, useEffect } = React;
+      const Icon = ({ n, s = 20 }) => {
+        const d = lucide.icons[n] || [];
+        const kids = d[0] === "svg" ? d[2] : d;
+        return (
+          <svg
+            width={s}
+            height={s}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {kids.map(([T, a], i) => (
+              <T key={i} {...a} />
+            ))}
+          </svg>
+        );
+      };
+
+      const WD = [
+        "الأحد",
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس",
+        "الجمعة",
+        "السبت",
+      ];
+      const DAYS = Array.from({ length: 21 }, (_, i) => {
+        const d = new Date(2026, 11, 21 + i),
+          w = d.getDay(),
+          n = d.getDate(),
+          m = d.getMonth();
+        return { n, m, w, off: w === 5 || w === 6, hol: m === 0 && n === 7 };
+      });
+      const idx = (n) => (n >= 21 ? n - 21 : n + 10);
+      const full = (i) => {
+        const d = DAYS[i];
+        return `${WD[d.w]} ${d.n} ${d.m === 11 ? "ديسمبر 2026" : "يناير 2027"}`;
+      };
+      const cls = (d) => (d.hol ? "hol" : d.off ? "off" : "");
+
+      const LOGO =
+        "data:image/png;base64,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";
+      const PHASES = [
+        {
+          id: 1,
+          c: "#3157D5",
+          icon: "PenTool",
+          title: "تصميم الهوية البصرية",
+          en: "Logo Design",
+          range: "21 – 28 ديسمبر 2026",
+          from: 21,
+          to: 28,
+          days: "6 أيام عمل",
+          desc: "من دراسة النشاط والبحث البصري حتى اعتماد الشعار وتسليم ملفاته النهائية.",
+          out: "شعار معتمد وملفات نهائية جاهزة للاستخدام.",
+          tasks: [
+            [
+              21,
+              "البحث البصري (Visual Research)",
+              "دراسة طبيعة النشاط وتحليل العلامة التجارية وجمع التغذية البصرية.",
+            ],
+            [
+              22,
+              "لوحة الإلهام (Moodboard)",
+              "إعداد لوحة الإلهام البصري وتحديد التوجه الفني والألوان والأسلوب.",
+            ],
+            [
+              23,
+              "الاسكتشات (Sketching)",
+              "استكشاف الأفكار الأولية ورسم الاسكتشات.",
+            ],
+            [
+              24,
+              "مفاهيم الشعار (Logo Concepts)",
+              "تطوير المفاهيم التصميمية وإعداد نماذج الشعار الأولية.",
+            ],
+            [
+              27,
+              "العرض والتعديلات",
+              "عرض المقترحات على العميل واستقبال الملاحظات والتعديلات.",
+            ],
+            [
+              28,
+              "اعتماد وتسليم الشعار",
+              "اعتماد الشعار وتجهيز الملفات النهائية للتسليم (Final Logo Delivery).",
+            ],
+          ],
+        },
+        {
+          id: 2,
+          c: "#0E8074",
+          icon: "Globe",
+          title: "اختيار النطاق الإلكتروني",
+          en: "Domain Selection",
+          range: "29 – 30 ديسمبر 2026",
+          from: 29,
+          to: 30,
+          days: "يومان عمل",
+          desc: "البحث عن النطاقات المتاحة ومقارنتها وصولًا إلى توصية يعتمدها العميل.",
+          out: "نطاق إلكتروني مقترح ومعتمد من العميل.",
+          note: "شراء النطاق ورسوم التسجيل والتجديد ليست ضمن نطاق التنفيذ.",
+          tasks: [
+            [
+              29,
+              "البحث ومقارنة الامتدادات",
+              "البحث عن النطاقات المتاحة ومقارنة الامتدادات المناسبة مثل .com و.co و.net و.tech.",
+            ],
+            [
+              30,
+              "التوصية واعتماد النطاق",
+              "دراسة أسعار التسجيل والتجديد وإعداد التوصية النهائية وعرض الخيارات على العميل لاعتماد النطاق.",
+            ],
+          ],
+        },
+        {
+          id: 3,
+          c: "#A9550B",
+          icon: "Printer",
+          title: "تصميمات الطباعة",
+          en: "Print Designs",
+          range: "31 ديسمبر 2026 – 10 يناير 2027",
+          from: 31,
+          to: 10,
+          days: "6 أيام عمل",
+          desc: "تطبيق الهوية المعتمدة على المطبوعات وتسليمها بصيغ جاهزة للطباعة.",
+          out: "مجموعة مطبوعات متكاملة ومتناسقة مع الهوية البصرية وجاهزة للطباعة.",
+          tasks: [
+            [
+              31,
+              "المواصفات وشبكة التصميم",
+              "تحديد مواصفات المطبوعات وتجهيز شبكة التصميم وتطبيق الهوية البصرية.",
+            ],
+            [
+              3,
+              "البيزنس كارد وورقة المخاطبات",
+              "تصميم البيزنس كارد وورقة المخاطبات (Business Card & Letterhead).",
+            ],
+            [
+              4,
+              "الظرف والفولدر (Envelope & Folder)",
+              "تصميم الظرف الرسمي بمقاس A4 (Envelope Design)، وتصميم الفولدر وتطبيق عناصر الهوية عليه (Folder Design).",
+            ],
+            [
+              5,
+              "البروشور (Brochure)",
+              "تصميم البروشور التعريفي (Brochure Design).",
+            ],
+            [
+              6,
+              "العرض والتعديلات",
+              "عرض التصميمات على العميل واستقبال الملاحظات وإجراء التعديلات.",
+            ],
+            [
+              10,
+              "الاعتماد والتسليم النهائي",
+              "المراجعة النهائية واعتماد وتسليم جميع التصميمات بصيغ جاهزة للطباعة.",
+            ],
+          ],
+        },
+      ];
+
+      function Row({ label, children, onClick }) {
+        return (
+          <div className="row border-t" style={{ borderColor: "var(--line)" }}>
+            <div
+              className="name px-3 py-2 text-[13px] leading-snug"
+              style={{ gridColumn: 1, gridRow: 1 }}
+            >
+              {onClick ? (
+                <button className="text-right w-full" onClick={onClick}>
+                  {label}
+                </button>
+              ) : (
+                label
+              )}
+            </div>
+            {DAYS.map((d, i) => (
+              <div
+                key={i}
+                className={"cell " + cls(d)}
+                style={{ gridColumn: i + 2 }}
+              />
+            ))}
+            {children}
+          </div>
+        );
+      }
+
+      function Gantt({ open }) {
+        const [view, setView] = useState("daily");
+        return (
+          <section className="card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <h2 className="text-xl font-bold">مخطط جانت (Gantt Chart)</h2>
+                <p className="mute text-sm">
+                  21 ديسمبر 2026 – 10 يناير 2027. اضغط على أي شريط لعرض
+                  التفاصيل.
+                </p>
+              </div>
+              <div
+                className="noprint flex rounded-xl p-1"
+                style={{ background: "var(--bg)" }}
+              >
+                {[
+                  ["daily", "العرض اليومي"],
+                  ["phase", "عرض المراحل"],
+                ].map(([k, t]) => (
+                  <button
+                    key={k}
+                    aria-pressed={view === k}
+                    onClick={() => setView(k)}
+                    className="px-4 py-1.5 rounded-lg text-sm font-medium transition"
+                    style={
+                      view === k ? { background: "#3157D5", color: "#fff" } : {}
+                    }
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="scroll overflow-x-auto">
+              <div className="gantt">
+                <div className="row">
+                  <div className="name px-3 self-stretch flex items-center text-sm font-semibold">
+                    المهمة
+                  </div>
+                  {DAYS.map((d, i) => (
+                    <div
+                      key={i}
+                      title={full(i)}
+                      className={"cell text-center py-1 " + cls(d)}
+                      style={{ gridRow: "auto" }}
+                    >
+                      <div className="text-[9px] mute">
+                        {i === 0 || d.n === 1
+                          ? d.m === 11
+                            ? "ديسمبر"
+                            : "يناير"
+                          : "\u00a0"}
+                      </div>
+                      <div className="text-sm font-bold">{d.n}</div>
+                      <div className="text-[8px] mute">
+                        {WD[d.w].replace("ال", "")}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {PHASES.map((p) =>
+                  view === "daily" ? (
+                    <React.Fragment key={p.id}>
+                      <Row
+                        label={
+                          <b style={{ color: "var(--ink)" }}>
+                            <span
+                              className="inline-block w-2.5 h-2.5 rounded-sm ml-2"
+                              style={{ background: p.c }}
+                            />
+                            {p.title}
+                            <span className="block mute text-[11px] font-normal">
+                              {p.range}
+                            </span>
+                          </b>
+                        }
+                      />
+                      {p.tasks.map((t, k) => {
+                        const o = () => open(p, k);
+                        return (
+                          <Row key={k} label={t[1]} onClick={o}>
+                            <button
+                              className="bar text-[11px] font-bold"
+                              aria-label={t[1]}
+                              title={t[1]}
+                              onClick={o}
+                              style={{
+                                gridColumn: idx(t[0]) + 2,
+                                background: p.c,
+                              }}
+                            >
+                              {k + 1}
+                            </button>
+                          </Row>
+                        );
+                      })}
+                    </React.Fragment>
+                  ) : (
+                    <Row
+                      key={p.id}
+                      onClick={() => open(p)}
+                      label={
+                        <div className="py-2">
+                          <b>{p.title}</b>
+                          <span className="block mute text-[11px]">
+                            {p.range}
+                          </span>
+                        </div>
+                      }
+                    >
+                      <button
+                        className="bar text-xs font-semibold truncate px-2"
+                        onClick={() => open(p)}
+                        title={p.title + " " + p.range}
+                        style={{
+                          gridColumn: `${idx(p.from) + 2} / ${idx(p.to) + 3}`,
+                          background: p.c,
+                        }}
+                      >
+                        {p.days}
+                      </button>
+                    </Row>
+                  ),
+                )}
+              </div>
+            </div>
+            <div
+              className="flex flex-wrap gap-4 p-4 text-xs mute border-t"
+              style={{ borderColor: "var(--line)" }}
+            >
+              {PHASES.map((p) => (
+                <span key={p.id}>
+                  <i
+                    className="inline-block w-3 h-3 rounded ml-1 align-middle"
+                    style={{ background: p.c }}
+                  />
+                  {p.title}
+                </span>
+              ))}
+              <span>
+                <i className="off inline-block w-3 h-3 ml-1 align-middle" />
+                إجازة الجمعة والسبت
+              </span>
+              <span>
+                <i className="hol inline-block w-3 h-3 ml-1 align-middle" />7
+                يناير: عيد الميلاد المجيد
+              </span>
+            </div>
+          </section>
+        );
+      }
+
+      function Drawer({ sel, close }) {
+        const { p, k } = sel;
+        const t = k != null ? p.tasks[k] : null;
+        useEffect(() => {
+          const f = (e) => e.key === "Escape" && close();
+          addEventListener("keydown", f);
+          return () => removeEventListener("keydown", f);
+        }, []);
+        return (
+          <div
+            className="noprint fixed inset-0 z-20 bg-black/40"
+            onClick={close}
+          >
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="تفاصيل"
+              onClick={(e) => e.stopPropagation()}
+              className="absolute left-0 top-0 bottom-0 w-full max-w-sm overflow-y-auto p-6"
+              style={{
+                background: "var(--card)",
+                paddingTop: "calc(1.5rem + env(safe-area-inset-top,0px))",
+              }}
+            >
+              <button
+                autoFocus
+                onClick={close}
+                aria-label="إغلاق"
+                className="float-left p-1"
+              >
+                <Icon n="X" />
+              </button>
+              <span
+                className="inline-flex p-3 rounded-xl text-white"
+                style={{ background: p.c }}
+              >
+                <Icon n={p.icon} />
+              </span>
+              <p className="mute text-sm mt-4">
+                المرحلة {p.id}: {p.title}
+              </p>
+              <h3 className="text-xl font-bold mt-1">{t ? t[1] : p.title}</h3>
+              <p className="mt-3 font-medium">
+                {t ? full(idx(t[0])) : p.range + "، " + p.days}
+              </p>
+              <p className="mt-3 leading-7">{t ? t[2] : p.desc}</p>
+              {!t && (
+                <ul className="mt-3 list-disc pr-5 leading-7 text-sm">
+                  {p.tasks.map((x) => (
+                    <li key={x[0]}>{x[1]}</li>
+                  ))}
+                </ul>
+              )}
+              <div
+                className="mt-6 rounded-xl p-4"
+                style={{ background: "var(--bg)" }}
+              >
+                <b className="text-sm">مخرج المرحلة</b>
+                <p className="mt-1 text-sm leading-6">{p.out}</p>
+              </div>
+              {p.note && <p className="mt-4 text-sm mute">{p.note}</p>}
+            </aside>
+          </div>
+        );
+      }
+
+      function PhaseCard({ p, open }) {
+        return (
+          <article
+            className="card p-5 flex flex-col border-t-4"
+            style={{ borderTopColor: p.c }}
+          >
+            <div className="flex justify-between items-center">
+              <span
+                className="p-3 rounded-xl text-white"
+                style={{ background: p.c }}
+              >
+                <Icon n={p.icon} />
+              </span>
+              <span className="mute text-sm">المرحلة {p.id} من 3</span>
+            </div>
+            <h3 className="text-lg font-bold mt-4">{p.title}</h3>
+            <p
+              className="mute text-sm"
+              dir="ltr"
+              style={{ textAlign: "right" }}
+            >
+              {p.en}
+            </p>
+            <p className="mt-2 text-sm font-semibold">
+              {p.range}، {p.days}
+            </p>
+            <p className="mute text-sm mt-2 leading-6">{p.desc}</p>
+            <ul className="my-4 flex-1">
+              {p.tasks.map((t, k) => (
+                <li
+                  key={k}
+                  className="border-t"
+                  style={{ borderColor: "var(--line)" }}
+                >
+                  <button
+                    onClick={() => open(p, k)}
+                    className="w-full flex gap-3 py-2 text-right text-sm"
+                  >
+                    <span className="mute w-12 shrink-0">
+                      {t[0]} {t[0] >= 21 ? "ديس" : "ينا"}
+                    </span>
+                    <span>{t[1]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div
+              className="rounded-xl p-3 text-sm leading-6"
+              style={{ background: "var(--bg)" }}
+            >
+              <b>المخرج: </b>
+              {p.out}
+            </div>
+            {p.note && <p className="text-xs mute mt-3">ملاحظة: {p.note}</p>}
+          </article>
+        );
+      }
+
+      function useProgress() {
+        const done = PHASES.flatMap((p) =>
+          p.tasks.slice(0, PROGRESS[p.id] || 0).map((t, k) => p.id + "-" + k),
+        );
+        return [{ status: "ready", done, at: LAST_UPDATE, owner: false }];
+      }
+
+      function Progress() {
+        const [st, toggle] = useProgress();
+        if (st.status !== "ready")
+          return (
+            <section className="card p-6">
+              <h2 className="text-xl font-bold">مستوى إنجاز المشروع</h2>
+              <p className="mute mt-2">
+                {st.status === "loading"
+                  ? "جارٍ تحميل مستوى الإنجاز…"
+                  : "تعذر عرض مستوى الإنجاز. سجّل الدخول إلى Claude ثم أعد فتح الرابط."}
+              </p>
+            </section>
+          );
+        const has = (p, k) => st.done.includes(p.id + "-" + k),
+          count = (p) => p.tasks.filter((t, k) => has(p, k)).length;
+        const total = PHASES.reduce((s, p) => s + count(p), 0),
+          pct = Math.round((total / 14) * 100);
+        return (
+          <section className="card p-6">
+            <div className="flex flex-wrap justify-between items-end gap-2">
+              <div>
+                <h2 className="text-xl font-bold">مستوى إنجاز المشروع</h2>
+                <p className="mute text-sm">
+                  اكتملت {total} من 14 مهمة.{st.at && " آخر تحديث: " + st.at}
+                </p>
+              </div>
+              <b className="text-3xl">{pct}%</b>
+            </div>
+            <div
+              className="h-2.5 rounded-full mt-3 overflow-hidden"
+              style={{ background: "var(--off)" }}
+            >
+              <div
+                className="h-full transition-all"
+                style={{ width: pct + "%", background: "#3157D5" }}
+              />
+            </div>
+            {st.owner && (
+              <p className="noprint text-sm mute mt-3">
+                أنت صاحب الصفحة: اضغط على المهمة لتعليمها كمنتهية. هذه القوائم
+                تظهر لك فقط.
+              </p>
+            )}
+            {st.err && (
+              <p role="alert" className="text-sm mt-2 text-red-600">
+                {st.err}
+              </p>
+            )}
+            <div className="grid md:grid-cols-3 print:grid-cols-3 gap-4 mt-5 items-start">
+              {PHASES.map((p) => {
+                const n = count(p),
+                  full = n === p.tasks.length;
+                return (
+                  <div key={p.id} className="avoid">
+                    <div
+                      className="rounded-2xl p-5 border-2 transition"
+                      style={
+                        full
+                          ? {
+                              background: p.c,
+                              borderColor: p.c,
+                              color: "#fff",
+                              boxShadow: `0 0 24px ${p.c}`,
+                            }
+                          : { borderColor: n ? p.c : "var(--line)" }
+                      }
+                    >
+                      <div className="flex justify-between">
+                        <Icon n={full ? "CircleCheckBig" : p.icon} s={28} />
+                        <b>{Math.round((n / p.tasks.length) * 100)}%</b>
+                      </div>
+                      <p className="font-bold mt-3">{p.title}</p>
+                      <p className="text-sm">
+                        {full ? "مكتملة" : n ? "قيد التنفيذ" : "لم تبدأ"} ({n}{" "}
+                        من {p.tasks.length})
+                      </p>
+                      <div className="flex gap-1 mt-3">
+                        {p.tasks.map((t, k) => (
+                          <i
+                            key={k}
+                            title={t[1]}
+                            className="h-2 flex-1 rounded-sm"
+                            style={{
+                              background: full
+                                ? "#fff"
+                                : has(p, k)
+                                  ? p.c
+                                  : "var(--off)",
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    {st.owner && (
+                      <div className="noprint mt-3">
+                        {p.tasks.map((t, k) => (
+                          <label
+                            key={k}
+                            className="flex gap-2 py-1.5 text-sm cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={has(p, k)}
+                              disabled={st.busy || !st.fresh}
+                              onChange={() => toggle(p.id + "-" + k)}
+                            />
+                            {t[1]}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      }
+
+      function App() {
+        const [sel, setSel] = useState(null);
+        const open = (p, k) => setSel({ p, k });
+        const stats = [
+          ["CalendarDays", "تاريخ البداية", "21 ديسمبر 2026"],
+          ["Flag", "التسليم المتوقع", "10 يناير 2027"],
+          ["Briefcase", "أيام العمل", "14 يوم عمل"],
+          ["Layers", "عدد المراحل", "3 مراحل"],
+        ];
+        const miles = [
+          ["اعتماد الشعار", "28 ديسمبر 2026", 0],
+          ["اعتماد النطاق", "30 ديسمبر 2026", 1],
+          ["اعتماد وتسليم تصميمات الطباعة", "10 يناير 2027", 2],
+        ];
+        const notes = [
+          "الجمعة والسبت إجازة أسبوعية.",
+          "يوم 7 يناير 2027 إجازة رسمية.",
+          "مدة مراجعة العميل واعتماد التصميمات محسوبة ضمن الجدول.",
+          "أي تأخير في إرسال الملاحظات أو الاعتمادات قد يؤدي إلى تغيير موعد التسليم النهائي.",
+          "لا تبدأ تصميمات الطباعة قبل اعتماد الشعار.",
+          "رسوم شراء وتسجيل النطاق الإلكتروني غير مشمولة.",
+        ];
+        return (
+          <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 print:p-0 print:space-y-4">
+            <header
+              className="rounded-2xl p-6 md:p-10 text-white avoid"
+              style={{ background: "#17191D" }}
+            >
+              <div
+                className="flex items-center gap-3"
+                dir="ltr"
+                style={{ justifyContent: "flex-end" }}
+              >
+                <img
+                  src={LOGO}
+                  alt="PixelBox"
+                  className="w-20 md:w-28 h-auto shrink-0 mr-auto"
+                />
+                <div className="text-right">
+                  <b className="text-2xl tracking-wide">ECO ENTO</b>
+                  <div className="text-sm text-gray-400">
+                    Digital Identity Development Project
+                  </div>
+                </div>
+                <span
+                  className="p-3 rounded-xl"
+                  style={{ background: "#3157D5" }}
+                >
+                  <Icon n="Leaf" s={24} />
+                </span>
+              </div>
+              <h1 className="text-3xl md:text-5xl font-bold mt-8 print:mt-3 print:text-3xl">
+                المخطط الزمني لتنفيذ المشروع
+              </h1>
+              <p className="text-gray-300 mt-3">
+                خطة تنفيذية توضح مراحل العمل والخطوات والجدول الزمني ومخرجات كل
+                مرحلة.
+              </p>
+            </header>
+            <section className="grid grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-3">
+              {stats.map(([i, l, v]) => (
+                <div key={l} className="card p-4">
+                  <span style={{ color: "#3157D5" }}>
+                    <Icon n={i} />
+                  </span>
+                  <p className="mute text-sm mt-2">{l}</p>
+                  <p className="text-lg md:text-xl font-bold">{v}</p>
+                </div>
+              ))}
+            </section>
+            <Progress />
+            <div className="print:break-before-page">
+              <Gantt open={open} />
+            </div>
+            <section className="print:break-before-page">
+              <h2 className="text-xl font-bold mb-3">تفاصيل مراحل المشروع</h2>
+              <div className="grid lg:grid-cols-3 print:grid-cols-3 gap-4">
+                {PHASES.map((p) => (
+                  <PhaseCard key={p.id} p={p} open={open} />
+                ))}
+              </div>
+            </section>
+            <section className="card p-6">
+              <h2 className="text-xl font-bold mb-6">
+                المحطات الرئيسية للمشروع
+              </h2>
+              <ol className="grid md:grid-cols-3 print:grid-cols-3">
+                {miles.map(([t, d, i]) => (
+                  <li
+                    key={t}
+                    className="relative border-r-2 md:border-r-0 md:border-t-2 print:border-r-0 print:border-t-2 pr-6 pb-6 md:pr-0 md:pt-6 md:pl-4"
+                    style={{ borderColor: PHASES[i].c }}
+                  >
+                    <span
+                      className="absolute -right-[11px] top-0 md:right-0 md:-top-[11px] w-5 h-5 rotate-45 rounded-sm"
+                      style={{ background: PHASES[i].c }}
+                    />
+                    <p className="font-bold">{d}</p>
+                    <p className="mute text-sm">{t}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section className="card p-6">
+              <h2 className="text-xl font-bold mb-3">ملاحظات وشروط المشروع</h2>
+              <ul className="grid md:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-3">
+                {notes.map((n) => (
+                  <li key={n} className="flex gap-2 text-sm leading-6">
+                    <span className="shrink-0" style={{ color: "#3157D5" }}>
+                      <Icon n="Info" s={18} />
+                    </span>
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <footer
+              className="rounded-2xl p-6 flex flex-col items-center gap-4 text-center avoid"
+              style={{ background: "#17191D", color: "#fff" }}
+            >
+              <img src={LOGO} alt="PixelBox" className="w-24 md:w-32 h-auto" />
+              <nav aria-label="وسائل التواصل" className="flex gap-3">
+                {[
+                  [
+                    "Linkedin",
+                    "LinkedIn",
+                    "https://www.linkedin.com/company/pixelbox_design/home/?viewAsMember=true",
+                  ],
+                  [
+                    "Instagram",
+                    "Instagram",
+                    "https://www.instagram.com/pixelbox25?lqvp=NW1zdWFmMnNveTJx",
+                  ],
+                  [
+                    "Facebook",
+                    "Facebook",
+                    "https://www.facebook.com/share/1CdwFpvtT3/",
+                  ],
+                  ["Youtube", "YouTube", "https://www.youtube.com/@PIXELBOX25"],
+                ].map(([i, l, u]) => (
+                  <a
+                    key={l}
+                    href={u}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={l}
+                    title={l}
+                    className="w-9 h-9 flex items-center justify-center rounded-full border border-white/20 hover:bg-[#3157D5] transition"
+                  >
+                    <Icon n={i} s={17} />
+                  </a>
+                ))}
+              </nav>
+              <p className="text-sm text-gray-400">
+                ECO ENTO، مشروع تطوير الهوية الرقمية. المخطط الزمني 21 ديسمبر
+                2026 – 10 يناير 2027.
+              </p>
+            </footer>
+            {sel && <Drawer sel={sel} close={() => setSel(null)} />}
+          </main>
+        );
+      }
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
