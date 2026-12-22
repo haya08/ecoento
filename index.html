@@ -9,7 +9,7 @@
     <title>ECO ENTO – المخطط الزمني للمشروع</title>
     <meta
       name="claude:search"
-      content="لوحة تفاعلية بالعربية للمخطط الزمني لمشروع ECO ENTO للهوية الرقمية. تعرض مخطط جانت لثلاث مراحل مع تفاصيل المهام والمحطات الرئيسية والملاحظات."
+      content="لوحة تفاعلية بالعربية للمخطط الزمني لمشروع ECO ENTO للهوية البصرية. تعرض مخطط جانت لثلاث مراحل مع تفاصيل المهام والمحطات الرئيسية والملاحظات."
     />
     <link
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
@@ -22,31 +22,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
     <style>
       :root {
-        --bg: #f4f5f7;
-        --card: #fff;
-        --ink: #17191d;
-        --mute: #626873;
-        --line: #e4e6eb;
-        --blue: #3157d5;
-        --off: #e9ebef;
-        --hol: #fbe3e3;
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          color-scheme: dark;
-          --bg: #111317;
-          --card: #1b1e24;
-          --ink: #f4f5f7;
-          --mute: #a3a9b5;
-          --line: #2d313a;
-          --off: #272b33;
-          --hol: #46282c;
-        }
-      }
-      :root[data-theme="dark"] {
         color-scheme: dark;
         --bg: #111317;
         --card: #1b1e24;
@@ -55,6 +30,9 @@
         --line: #2d313a;
         --off: #272b33;
         --hol: #46282c;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
       }
       body {
         margin: 0;
@@ -73,7 +51,7 @@
       }
       .row {
         display: grid;
-        grid-template-columns: var(--lw) repeat(21, minmax(var(--cw), 1fr));
+        grid-template-columns: var(--lw) repeat(20, minmax(var(--cw), 1fr));
         min-width: 0;
       }
       .gantt {
@@ -181,7 +159,7 @@
     <script type="text/babel" data-presets="react">
       /* ===== تحديث الإنجاز: عدّل هنا فقط =====
    عدد المهام المنتهية في كل مرحلة
-   المرحلة 1: من 0 إلى 6 | المرحلة 2: من 0 إلى 2 | المرحلة 3: من 0 إلى 6 */
+   المرحلة 1: من 0 إلى 6 | المرحلة 2: من 0 إلى 2 | المرحلة 3: من 0 إلى 5 */
       const PROGRESS = { 1: 0, 2: 0, 3: 0 };
       const LAST_UPDATE = "22 ديسمبر 2026";
       /* ====================================== */
@@ -217,14 +195,14 @@
         "الجمعة",
         "السبت",
       ];
-      const DAYS = Array.from({ length: 21 }, (_, i) => {
-        const d = new Date(2026, 11, 21 + i),
+      const DAYS = Array.from({ length: 20 }, (_, i) => {
+        const d = new Date(2026, 11, 22 + i),
           w = d.getDay(),
           n = d.getDate(),
           m = d.getMonth();
         return { n, m, w, off: w === 5 || w === 6, hol: m === 0 && n === 7 };
       });
-      const idx = (n) => (n >= 21 ? n - 21 : n + 10);
+      const idx = (n) => (n >= 22 ? n - 22 : n + 9);
       const full = (i) => {
         const d = DAYS[i];
         return `${WD[d.w]} ${d.n} ${d.m === 11 ? "ديسمبر 2026" : "يناير 2027"}`;
@@ -240,40 +218,40 @@
           icon: "PenTool",
           title: "تصميم الهوية البصرية",
           en: "Logo Design",
-          range: "21 – 28 ديسمبر 2026",
-          from: 21,
-          to: 28,
+          range: "22 – 29 ديسمبر 2026",
+          from: 22,
+          to: 29,
           days: "6 أيام عمل",
           desc: "من دراسة النشاط والبحث البصري حتى اعتماد الشعار وتسليم ملفاته النهائية.",
           out: "شعار معتمد وملفات نهائية جاهزة للاستخدام.",
           tasks: [
             [
-              21,
+              22,
               "البحث البصري (Visual Research)",
               "دراسة طبيعة النشاط وتحليل العلامة التجارية وجمع التغذية البصرية.",
             ],
             [
-              22,
+              23,
               "لوحة الإلهام (Moodboard)",
               "إعداد لوحة الإلهام البصري وتحديد التوجه الفني والألوان والأسلوب.",
             ],
             [
-              23,
+              24,
               "الاسكتشات (Sketching)",
               "استكشاف الأفكار الأولية ورسم الاسكتشات.",
             ],
             [
-              24,
+              27,
               "مفاهيم الشعار (Logo Concepts)",
               "تطوير المفاهيم التصميمية وإعداد نماذج الشعار الأولية.",
             ],
             [
-              27,
+              28,
               "العرض والتعديلات",
               "عرض المقترحات على العميل واستقبال الملاحظات والتعديلات.",
             ],
             [
-              28,
+              29,
               "اعتماد وتسليم الشعار",
               "اعتماد الشعار وتجهيز الملفات النهائية للتسليم (Final Logo Delivery).",
             ],
@@ -285,21 +263,21 @@
           icon: "Globe",
           title: "اختيار النطاق الإلكتروني",
           en: "Domain Selection",
-          range: "29 – 30 ديسمبر 2026",
-          from: 29,
-          to: 30,
+          range: "30 – 31 ديسمبر 2026",
+          from: 30,
+          to: 31,
           days: "يومان عمل",
           desc: "البحث عن النطاقات المتاحة ومقارنتها وصولًا إلى توصية يعتمدها العميل.",
           out: "نطاق إلكتروني مقترح ومعتمد من العميل.",
           note: "شراء النطاق ورسوم التسجيل والتجديد ليست ضمن نطاق التنفيذ.",
           tasks: [
             [
-              29,
+              30,
               "البحث ومقارنة الامتدادات",
               "البحث عن النطاقات المتاحة ومقارنة الامتدادات المناسبة مثل .com و.co و.net و.tech.",
             ],
             [
-              30,
+              31,
               "التوصية واعتماد النطاق",
               "دراسة أسعار التسجيل والتجديد وإعداد التوصية النهائية وعرض الخيارات على العميل لاعتماد النطاق.",
             ],
@@ -311,18 +289,13 @@
           icon: "Printer",
           title: "تصميمات الطباعة",
           en: "Print Designs",
-          range: "31 ديسمبر 2026 – 10 يناير 2027",
-          from: 31,
+          range: "3 – 10 يناير 2027",
+          from: 3,
           to: 10,
-          days: "6 أيام عمل",
+          days: "5 أيام عمل",
           desc: "تطبيق الهوية المعتمدة على المطبوعات وتسليمها بصيغ جاهزة للطباعة.",
           out: "مجموعة مطبوعات متكاملة ومتناسقة مع الهوية البصرية وجاهزة للطباعة.",
           tasks: [
-            // [
-            //   31,
-            //   "المواصفات وشبكة التصميم",
-            //   "تحديد مواصفات المطبوعات وتجهيز شبكة التصميم وتطبيق الهوية البصرية.",
-            // ],
             [
               3,
               "البيزنس كارد وورقة المخاطبات",
@@ -387,7 +360,7 @@
               <div>
                 <h2 className="text-xl font-bold">مخطط جانت (Gantt Chart)</h2>
                 <p className="mute text-sm">
-                  21 ديسمبر 2026 – 10 يناير 2027. اضغط على أي شريط لعرض
+                  22 ديسمبر 2026 – 10 يناير 2027. اضغط على أي شريط لعرض
                   التفاصيل.
                 </p>
               </div>
@@ -637,7 +610,7 @@
                     className="w-full flex gap-3 py-2 text-right text-sm"
                   >
                     <span className="mute w-12 shrink-0">
-                      {t[0]} {t[0] >= 21 ? "ديس" : "ينا"}
+                      {t[0]} {t[0] >= 22 ? "ديس" : "ينا"}
                     </span>
                     <span>{t[1]}</span>
                   </button>
@@ -679,14 +652,14 @@
         const has = (p, k) => st.done.includes(p.id + "-" + k),
           count = (p) => p.tasks.filter((t, k) => has(p, k)).length;
         const total = PHASES.reduce((s, p) => s + count(p), 0),
-          pct = Math.round((total / 14) * 100);
+          pct = Math.round((total / 13) * 100);
         return (
           <section className="card p-6">
             <div className="flex flex-wrap justify-between items-end gap-2">
               <div>
                 <h2 className="text-xl font-bold">مستوى إنجاز المشروع</h2>
                 <p className="mute text-sm">
-                  اكتملت {total} من 14 مهمة.{st.at && " آخر تحديث: " + st.at}
+                  اكتملت {total} من 13 مهمة.{st.at && " آخر تحديث: " + st.at}
                 </p>
               </div>
               <b className="text-3xl">{pct}%</b>
@@ -792,8 +765,8 @@
           ["Layers", "عدد المراحل", "3 مراحل"],
         ];
         const miles = [
-          ["اعتماد الشعار", "28 ديسمبر 2026", 0],
-          ["اعتماد النطاق", "30 ديسمبر 2026", 1],
+          ["اعتماد الشعار", "29 ديسمبر 2026", 0],
+          ["اعتماد النطاق", "31 ديسمبر 2026", 1],
           ["اعتماد وتسليم تصميمات الطباعة", "10 يناير 2027", 2],
         ];
         const notes = [
@@ -823,15 +796,9 @@
                 <div className="text-right">
                   <b className="text-2xl tracking-wide">ECO ENTO</b>
                   <div className="text-sm text-gray-400">
-                    Digital Identity Development Project
+                    Visual Identity Development Project
                   </div>
                 </div>
-                <span
-                  className="p-3 rounded-xl"
-                  style={{ background: "#3157D5" }}
-                >
-                  <Icon n="Leaf" s={24} />
-                </span>
               </div>
               <h1 className="text-3xl md:text-5xl font-bold mt-8 print:mt-3 print:text-3xl">
                 المخطط الزمني لتنفيذ المشروع
@@ -936,7 +903,7 @@
                 ))}
               </nav>
               <p className="text-sm text-gray-400">
-                ECO ENTO، مشروع تطوير الهوية الرقمية. المخطط الزمني 21 ديسمبر
+                ECO ENTO، مشروع تطوير الهوية البصرية. المخطط الزمني 22 ديسمبر
                 2026 – 10 يناير 2027.
               </p>
             </footer>
